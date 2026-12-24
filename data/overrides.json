@@ -7,10 +7,24 @@
   "repos": {
     "huangyang-invest-reader": {
       "title": "黄阳投资课 · 阅读器",
-      "description": "166 期股票投资视频字幕整理与润色，包含术语表、规则速查与完整规则手册的离线单文件电子书。",
-      "tags": ["投资", "阅读器", "电子书"],
+      "description": "166 期 B 站股票投资视频字幕整理与润色，包含术语表、规则速查与完整规则手册的离线单文件电子书。",
+      "tags": ["投资", "阅读器", "电子书", "Fork"],
       "pinned": true,
-      "order": 1
+      "order": 1,
+      "forkedFrom": "https://github.com/animerqi/huangyang-invest-reader",
+      "forkedFromLabel": "animerqi/huangyang-invest-reader"
+    },
+    "advanced-fullstack-web-tutorial": {
+      "title": "从零学全栈、安全与 AI 工程实验台",
+      "description": "纯静态、离线优先的交互式工程实验室：涵盖 13 个阶段、108 节微课、Python/JS 双轨编码、浏览器 SQLite WASM 与 8 个毕业项目里程碑。",
+      "tags": ["全栈", "安全", "AI 工程", "交互实验"],
+      "order": 2
+    },
+    "microexpression": {
+      "title": "微表情解析 · 系统学习与训练平台",
+      "description": "基于《微表情解析（Unmasking the Face）》的交互式学习与训练平台：涵盖全书精学、三区面部蓝图、40ms-500ms 快闪训练、三区拼合实验与 Obsidian 笔记导出。",
+      "tags": ["心理学", "微表情", "训练平台", "互动学习"],
+      "order": 3
     }
   },
   "extraSites": []

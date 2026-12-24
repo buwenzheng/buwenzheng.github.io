@@ -110,6 +110,8 @@ function buildSiteList(repos, owner, overrides) {
       updatedAt: repo.pushed_at || repo.updated_at || null,
       language: repo.language || null,
       stars: typeof repo.stargazers_count === 'number' ? repo.stargazers_count : 0,
+      forkedFrom: custom.forkedFrom || null,
+      forkedFromLabel: custom.forkedFromLabel || null,
       source: 'github',
     });
   }
@@ -131,6 +133,8 @@ function buildSiteList(repos, owner, overrides) {
       updatedAt: extra.updatedAt || null,
       language: extra.language || null,
       stars: typeof extra.stars === 'number' ? extra.stars : 0,
+      forkedFrom: extra.forkedFrom || null,
+      forkedFromLabel: extra.forkedFromLabel || null,
       source: 'manual',
     });
   }

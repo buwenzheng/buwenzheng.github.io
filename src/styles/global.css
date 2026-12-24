@@ -342,11 +342,29 @@ main {
 }
 
 .card-desc {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   color: var(--ink-secondary);
   font-size: 14px;
   line-height: 1.6;
   flex: 1;
+}
+
+.card-origin {
+  margin: -4px 0 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.card-origin a {
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+}
+
+.card-origin a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .card-tags {

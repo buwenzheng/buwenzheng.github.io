@@ -15,6 +15,8 @@ interface SiteItem {
   updatedAt: string | null;
   language: string | null;
   stars: number;
+  forkedFrom?: string | null;
+  forkedFromLabel?: string | null;
   source: string;
 }
 
@@ -98,6 +100,14 @@ const syncDate = formatDate(sitesPayload.generatedAt);
               {site.pinned && <span class="badge-pin">置顶</span>}
             </div>
             <p class="card-desc">{site.description}</p>
+            {site.forkedFrom && (
+              <p class="card-origin">
+                Fork 自{' '}
+                <a href={site.forkedFrom} target="_blank" rel="noreferrer">
+                  {site.forkedFromLabel || site.forkedFrom} ↗
+                </a>
+              </p>
+            )}
             {site.tags && site.tags.length > 0 && (
               <div class="card-tags">
                 {site.tags.map((tag) => (
