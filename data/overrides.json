@@ -1,0 +1,17 @@
+{
+  "owner": "buwenzheng",
+  "siteTitle": "不文正 · 主页",
+  "siteDescription": "GitHub Pages 网页汇总导航与个人博客。",
+  "excludeArchived": true,
+  "excludeForks": false,
+  "repos": {
+    "huangyang-invest-reader": {
+      "title": "黄阳投资课 · 阅读器",
+      "description": "166 期股票投资视频字幕整理与润色，包含术语表、规则速查与完整规则手册的离线单文件电子书。",
+      "tags": ["投资", "阅读器", "电子书"],
+      "pinned": true,
+      "order": 1
+    }
+  },
+  "extraSites": []
+}

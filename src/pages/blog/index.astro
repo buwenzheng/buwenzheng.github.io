@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const allTags = Array.from(
+  new Set(posts.flatMap((post) => post.data.tags || []))
+).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+
+const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="文章随笔 · buwenzheng" description="所有博客文章与学习随笔归档。">
+  <section class="hero">
+    <h1>文章随笔</h1>
+    <p>记录项目搭建、工具整理与日常学习心得。共 {posts.length} 篇文章。</p>
+  </section>
+
+  {allTags.length > 0 && (
+    <div class="toolbar">
+      <div class="tag-bar" role="group" aria-label="按文章标签筛选">
+        <button type="button" class="tag-btn active" data-tag="all">全部</button>
+        {allTags.map((tag) => (
+          <button type="button" class="tag-btn" data-tag={tag}>{tag}</button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {posts.length === 0 ? (
+    <div class="empty-state">暂无文章。</div>
+  ) : (
+    <div class="post-list" id="post-list">
+      {posts.map((post) => (
+        <a
+          href={`/blog/${post.id}/`}
+          class="post-item"
+          data-tags={(post.data.tags || []).join(',')}
+        >
+          <div class="post-item-head">
+            <h2 class="post-item-title">{post.data.title}</h2>
+            <span class="post-item-date">{formatDate(post.data.pubDate)}</span>
+          </div>
+          <p class="post-item-desc">{post.data.description}</p>
+          {post.data.tags.length > 0 && (
+            <div class="card-tags" style="margin-bottom: 0;">
+              {post.data.tags.map((tag) => (
+                <span class="chip">{tag}</span>
+              ))}
+            </div>
+          )}
+        </a>
+      ))}
+    </div>
+  )}
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-btn'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.post-item'));
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const active = btn.dataset.tag || 'all';
+        for (const b of buttons) b.classList.toggle('active', b === btn);
+        for (const item of items) {
+          const tags = (item.dataset.tags || '').split(',').filter(Boolean);
+          item.hidden = active !== 'all' && !tags.includes(active);
+        }
+      });
+    }
+  </script>
+</BaseLayout>

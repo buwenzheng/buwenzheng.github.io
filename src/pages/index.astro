@@ -1,0 +1,194 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import sitesPayload from '../data/sites.json';
+
+interface SiteItem {
+  id: string;
+  name: string;
+  title: string;
+  description: string;
+  url: string;
+  repoUrl: string | null;
+  tags: string[];
+  pinned: boolean;
+  updatedAt: string | null;
+  language: string | null;
+  stars: number;
+  source: string;
+}
+
+const sites = (sitesPayload.sites || []) as SiteItem[];
+const allTags = Array.from(
+  new Set(sites.flatMap((site) => site.tags || []))
+).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 5);
+
+const formatDate = (value: string | Date | null) => {
+  if (!value) return '';
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toISOString().slice(0, 10);
+};
+
+const syncDate = formatDate(sitesPayload.generatedAt);
+---
+
+<BaseLayout title="buwenzheng · 网页导航与博客" description="自动汇总 GitHub Pages 网页项目，并记录个人文章与随笔。">
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <span class="hero-dot" aria-hidden="true"></span>
+      <span>GitHub Pages 汇总中心</span>
+    </div>
+    <h1>我的网页作品与随笔</h1>
+    <p>
+      集中展示我在 GitHub Pages 上发布的所有静态网页项目。仓库列表通过 GitHub Actions 定期自动抓取，新项目开启 Pages 后即可自动收录。
+    </p>
+    <div class="hero-meta">
+      <span>共收录 <strong>{sites.length}</strong> 个网页</span>
+      <span>已发布 <strong>{posts.length}</strong> 篇文章</span>
+      {syncDate && <span>最近同步：{syncDate}</span>}
+    </div>
+  </section>
+
+  <section class="section" id="sites">
+    <div class="section-header">
+      <h2>网页导航</h2>
+      <span class="section-more" style="color: var(--ink-muted);" id="visible-count">
+        显示 {sites.length} / {sites.length}
+      </span>
+    </div>
+
+    <div class="toolbar">
+      <input
+        id="site-search"
+        class="search-input"
+        type="search"
+        placeholder="搜索项目名称、简介或标签…"
+        aria-label="搜索网页项目"
+      />
+      {allTags.length > 0 && (
+        <div class="tag-bar" role="group" aria-label="按标签筛选">
+          <button type="button" class="tag-btn active" data-tag="all">全部</button>
+          {allTags.map((tag) => (
+            <button type="button" class="tag-btn" data-tag={tag}>{tag}</button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="sites-grid" id="sites-grid">
+      {sites.map((site) => {
+        const searchBlob = [site.title, site.name, site.description, ...(site.tags || [])]
+          .join(' ')
+          .toLowerCase();
+        return (
+          <article
+            class="site-card"
+            data-search={searchBlob}
+            data-tags={(site.tags || []).join(',')}
+          >
+            <div class="card-top">
+              <h3 class="card-title">
+                <a href={site.url} target="_blank" rel="noreferrer">{site.title}</a>
+              </h3>
+              {site.pinned && <span class="badge-pin">置顶</span>}
+            </div>
+            <p class="card-desc">{site.description}</p>
+            {site.tags && site.tags.length > 0 && (
+              <div class="card-tags">
+                {site.tags.map((tag) => (
+                  <span class="chip">{tag}</span>
+                ))}
+              </div>
+            )}
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href={site.url} target="_blank" rel="noreferrer">打开网页 ↗</a>
+                {site.repoUrl && (
+                  <a href={site.repoUrl} target="_blank" rel="noreferrer" class="muted">源码</a>
+                )}
+              </div>
+              <span class="card-date">{formatDate(site.updatedAt)}</span>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="empty-state" id="sites-empty" hidden>
+      没有匹配的项目，换个关键词或标签试试。
+    </div>
+  </section>
+
+  <section class="section" id="blog">
+    <div class="section-header">
+      <h2>最新文章</h2>
+      <a href="/blog/" class="section-more">查看全部 →</a>
+    </div>
+
+    {posts.length === 0 ? (
+      <div class="empty-state">还没有文章，在 src/content/blog/ 新建 Markdown 文件即可发布。</div>
+    ) : (
+      <div class="post-list">
+        {posts.map((post) => (
+          <a href={`/blog/${post.id}/`} class="post-item">
+            <div class="post-item-head">
+              <h3 class="post-item-title">{post.data.title}</h3>
+              <span class="post-item-date">{formatDate(post.data.pubDate)}</span>
+            </div>
+            <p class="post-item-desc">{post.data.description}</p>
+            {post.data.tags.length > 0 && (
+              <div class="card-tags" style="margin-bottom: 0;">
+                {post.data.tags.map((tag) => (
+                  <span class="chip">{tag}</span>
+                ))}
+              </div>
+            )}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <script>
+    const searchInput = document.getElementById('site-search') as HTMLInputElement | null;
+    const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-btn'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.site-card'));
+    const emptyEl = document.getElementById('sites-empty');
+    const countEl = document.getElementById('visible-count');
+
+    let activeTag = 'all';
+
+    function applyFilters() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      let visible = 0;
+
+      for (const card of cards) {
+        const text = card.dataset.search || '';
+        const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+        const matchQuery = !q || text.includes(q);
+        const matchTag = activeTag === 'all' || tags.includes(activeTag);
+        const show = matchQuery && matchTag;
+        card.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      if (emptyEl) emptyEl.hidden = visible > 0;
+      if (countEl) countEl.textContent = `显示 ${visible} / ${cards.length}`;
+    }
+
+    searchInput?.addEventListener('input', applyFilters);
+
+    for (const btn of tagButtons) {
+      btn.addEventListener('click', () => {
+        activeTag = btn.dataset.tag || 'all';
+        for (const b of tagButtons) b.classList.toggle('active', b === btn);
+        applyFilters();
+      });
+    }
+  </script>
+</BaseLayout>

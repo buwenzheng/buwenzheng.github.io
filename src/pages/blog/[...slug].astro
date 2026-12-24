@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content } = await render(post);
+const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={`${post.data.title} · buwenzheng`} description={post.data.description}>
+  <article class="article-wrap">
+    <a href="/blog/" class="back-link">← 返回文章列表</a>
+
+    <header class="article-header">
+      <h1>{post.data.title}</h1>
+      <div class="article-meta">
+        <span>发布于 {formatDate(post.data.pubDate)}</span>
+        {post.data.tags.map((tag) => (
+          <span class="chip">{tag}</span>
+        ))}
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {(newerPost || olderPost) && (
+      <nav class="post-nav" aria-label="相邻文章">
+        {newerPost && (
+          <a href={`/blog/${newerPost.id}/`}>
+            <span class="post-nav-label">← 较新文章</span>
+            <span>{newerPost.data.title}</span>
+          </a>
+        )}
+        {olderPost && (
+          <a href={`/blog/${olderPost.id}/`}>
+            <span class="post-nav-label">较早文章 →</span>
+            <span>{olderPost.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
